@@ -1,4 +1,5 @@
 module.exports = function (grunt) {
+    const prepareTrix = require('./scripts/prepare-trix.cjs');
     const publicJsDir = process.env.MONARC_PUBLIC_JS_DIR || '../../public/js';
     const publicCssDir = process.env.MONARC_PUBLIC_CSS_DIR || '../../public/css';
 
@@ -27,6 +28,11 @@ module.exports = function (grunt) {
                 separator: ";\n"
             },
             angularCommonLibsJs: {
+                options: {
+                    process: function (source, filepath) {
+                        return filepath === 'node_modules/trix/dist/trix.umd.js' ? prepareTrix(source) : source;
+                    }
+                },
                 src: [
                     'node_modules/jquery/dist/jquery.min.js',
                     'node_modules/angular/angular.min.js',
@@ -45,6 +51,7 @@ module.exports = function (grunt) {
                     'node_modules/angular-toastr/dist/angular-toastr.tpls.min.js',
                     'node_modules/angular-resizable/angular-resizable.min.js',
                     'node_modules/angular-trix/dist/angular-trix.min.js',
+                    'node_modules/dompurify/dist/purify.min.js',
                     'node_modules/trix/dist/trix.umd.js',
                     'node_modules/moment/min/moment.min.js',
                     'node_modules/sortablejs/Sortable.min.js',
