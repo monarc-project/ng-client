@@ -77,6 +77,9 @@
                     <md-icon>delete</md-icon>
                     <md-tooltip>{{ 'Delete' | translate }}</md-tooltip>
                   </md-button>
+                  <md-button class="md-secondary md-primary md-icon-button" ng-if="anr.permittedActions.previewMigration" ng-click="previewMigration($event, anr)" aria-label="{{ 'Preview migration' | translate }}">
+                    <md-icon>transform</md-icon><md-tooltip>{{ 'Preview migration' | translate }}</md-tooltip>
+              </md-button>
               </md-list-item>
             </md-list>
 

@@ -81,3 +81,16 @@ test('redirects to login only for an explicitly expired MONARC session', () => {
     data: {error: {code: 'scenario_access_forbidden'}},
   }), false);
 });
+
+test('offers a separate migration preview only for server-authorised asset rows', () => {
+  const {getMigrationPreview} = require('../src/ScenarioLaunch');
+  assert.equal(getMigrationPreview({id: 12, analysisType: 'asset', permittedActions: {}}), null);
+  assert.equal(getMigrationPreview({id: 12, analysisType: 'scenario', permittedActions: {previewMigration: true}}), null);
+  const preview = getMigrationPreview({id: 12, analysisType: 'asset', permittedActions: {previewMigration: true}});
+  assert.equal(preview.returnPath, '/scenario/migration-preview/source');
+  assert.equal(preview.issuePath, 'api/scenario/v1/migration-preview/auth/issue');
+  assert.equal(preview.consumePath, '/scenario/auth/migration-preview/consume');
+  assert.equal(isHandoffRequest(preview.issuePath), true);
+  assert.equal(isHandoffRequest(preview.consumePath), true);
+  assert.equal(isHandoffRequest('/api/scenario/v1/migration-preview/auth/issue/other'), false);
+});

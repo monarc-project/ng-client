@@ -36,6 +36,9 @@
                         [{{ 'Created' | translate }}: {{ anr['creator'] }}, {{ anr['createdAt'] }}]
                     </span>
                 </p>
+                <md-button class="md-secondary md-primary md-icon-button" ng-if="anr.permittedActions.previewMigration" ng-click="previewMigration($event, anr)" aria-label="{{ 'Preview migration' | translate }}">
+                  <md-icon>transform</md-icon><md-tooltip>{{ 'Preview migration' | translate }}</md-tooltip>
+              </md-button>
             </md-list-item>
 
             <md-list-item

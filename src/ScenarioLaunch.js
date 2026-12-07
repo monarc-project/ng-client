@@ -42,13 +42,31 @@
     };
   }
 
+  function getMigrationPreview(anr) {
+    if (!anr || anr.analysisType !== 'asset' || !anr.permittedActions
+      || !anr.permittedActions.previewMigration) {
+      return null;
+    }
+
+    return {
+      returnPath: '/scenario/migration-preview/source',
+      csrfPath: '/scenario/auth/migration-preview/csrf',
+      issuePath: 'api/scenario/v1/migration-preview/auth/issue',
+      consumePath: '/scenario/auth/migration-preview/consume'
+    };
+  }
+
   function isHandoffRequest(url) {
     if (typeof url !== 'string') {
       return false;
     }
 
-    return /^\/?api\/scenario\/v1\/auth\/bridge\/issue(?:[?#]|$)/.test(url)
-      || /^\/scenario\/auth\/legacy\/(?:csrf|consume)(?:[?#]|$)/.test(url);
+    var path = (url.charAt(0) === '/' ? url.slice(1) : url).split('?')[0].split('#')[0];
+    return [
+      'api/scenario/v1/auth/bridge/issue', 'scenario/auth/legacy/csrf', 'scenario/auth/legacy/consume',
+      'api/scenario/v1/migration-preview/auth/issue', 'scenario/auth/migration-preview/csrf',
+      'scenario/auth/migration-preview/consume'
+    ].indexOf(path) !== -1;
   }
 
   function handoffFailureMessage(response) {
@@ -90,6 +108,7 @@
   return {
     getLaunch: getLaunch,
     createPayload: createPayload,
+    getMigrationPreview: getMigrationPreview,
     isHandoffRequest: isHandoffRequest,
     handoffFailureMessage: handoffFailureMessage,
     requiresLogin: requiresLogin

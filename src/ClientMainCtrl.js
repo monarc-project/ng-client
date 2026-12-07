@@ -132,14 +132,29 @@
           return;
         }
 
+        launchScenarioHandoff(anr, launch);
+      };
+
+      $scope.previewMigration = function (ev, anr) {
+        if (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+        var launch = ScenarioLaunch.getMigrationPreview(anr);
+        if (launch) {
+          launchScenarioHandoff(anr, launch);
+        }
+      };
+
+      function launchScenarioHandoff(anr, launch) {
         var nonce = createScenarioLaunchNonce();
-        $http.get('/scenario/auth/legacy/csrf').then(function (csrfResponse) {
-          return $http.post('api/scenario/v1/auth/bridge/issue', {
+        $http.get(launch.csrfPath || '/scenario/auth/legacy/csrf').then(function (csrfResponse) {
+          return $http.post(launch.issuePath || 'api/scenario/v1/auth/bridge/issue', {
             anrId: anr.id,
             nonce: nonce,
             returnPath: launch.returnPath
           }).then(function (handoffResponse) {
-            return $http.post('/scenario/auth/legacy/consume', {
+            return $http.post(launch.consumePath || '/scenario/auth/legacy/consume', {
               code: handoffResponse.data.code,
               nonce: nonce,
               returnTo: launch.returnPath
@@ -154,7 +169,7 @@
             toastr.error(ScenarioLaunch.handoffFailureMessage(response));
           }
         });
-      };
+      }
 
       function createScenarioLaunchNonce() {
         var bytes = new Uint8Array(24);
